@@ -78,10 +78,12 @@ public class Jetpack : MonoBehaviour
         HandleAir();
     }
 
+
     private void HandleGround()
     {
         thrustRequested = false;
 
+        //si el combustible se a acabad empieza el delay
         if (rechargeDelayPending)
         {
             rechargeDelayTimer = Delay;
@@ -93,7 +95,7 @@ public class Jetpack : MonoBehaviour
             rechargeDelayTimer -= Time.fixedDeltaTime;
             return;
         }
-
+        //recarga el combustible sin superar el máximo
         FuelNormalized = Mathf.Min(FuelNormalized + fuelRechargePerSecond * Time.fixedDeltaTime, 1f);
     }
 

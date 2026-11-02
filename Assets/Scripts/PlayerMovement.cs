@@ -38,6 +38,7 @@ public class PlayerMovement : MonoBehaviour
         inputs.Disable();
     }
 
+    //inputs de move wasd y  sprint
     private void Update()
     {
         moveInput = inputs.Player.Move.ReadValue<Vector2>();
@@ -63,6 +64,7 @@ public class PlayerMovement : MonoBehaviour
        
         float forwardSpeed;
 
+        //multiplico el x o la y por el multiplicador correspondiente para que vaya mas rapido en ciertas direcciones
         if (moveInput.y >= 0)
         {
             forwardSpeed = moveInput.y * speed;
@@ -93,6 +95,7 @@ public class PlayerMovement : MonoBehaviour
         playerRigidbody.linearVelocity = velocity;
     }
 
+    //funcion que aplica un addforce si se ha detectado el salto
     private void JumpIfRequested()
     {
         if (!jumpRequested || !IsGrounded)

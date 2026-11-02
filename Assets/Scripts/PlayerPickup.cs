@@ -1,3 +1,6 @@
+using System;
+using System.Runtime.ConstrainedExecution;
+using UnityEditor;
 using UnityEngine;
 
 
@@ -56,10 +59,11 @@ public class PlayerPickup : MonoBehaviour
         {
             return;
         }
-
+        //calcula el punto donde debe mantenerse el objeto
         Vector3 holdPoint = transform.position + transform.forward * currentHoldDistance;
         Vector3 offsetToHoldPoint = holdPoint - body.position;
 
+        //suelta el objeto si se aleja demasiado
         if (offsetToHoldPoint.sqrMagnitude > maxDistancePoint * maxDistancePoint)
         {
             ReleaseHeldBody();
@@ -78,6 +82,7 @@ public class PlayerPickup : MonoBehaviour
             return;
         }
 
+        //rayo hacia delante para detectar un objeto
         Debug.DrawRay(transform.position, transform.forward * maxGrabDistance, Color.yellow, 1f);
 
         RaycastHit hit;
@@ -86,7 +91,7 @@ public class PlayerPickup : MonoBehaviour
         {
             return;
         }
-
+        //guarda el Rigidbody y desactiva su gravedad
         body = hit.rigidbody;
         bodyGravity = body.useGravity;
         body.useGravity = false;
@@ -95,6 +100,7 @@ public class PlayerPickup : MonoBehaviour
         currentHoldDistance = Mathf.Clamp(distanceToBody, minHoldDistance, maxHoldDistance);
     }
 
+    //devuelve la gravedad original al objeto
     private void ReleaseHeldBody()
     {
         if (body != null)
@@ -112,8 +118,10 @@ public class PlayerPickup : MonoBehaviour
             return;
         }
 
+       
         float scrollValue = inputs.Player.Scroll.ReadValue<Vector2>().y;
 
+        //acerca o aleja el objeto según la rueda del ratón
         if (scrollValue > 0f)
         {
             currentHoldDistance += scrollStep;
@@ -122,7 +130,7 @@ public class PlayerPickup : MonoBehaviour
         {
             currentHoldDistance -= scrollStep;
         }
-
+        //limita la distancia permitida
         currentHoldDistance = Mathf.Clamp(currentHoldDistance, minHoldDistance, maxHoldDistance);
     }
 
