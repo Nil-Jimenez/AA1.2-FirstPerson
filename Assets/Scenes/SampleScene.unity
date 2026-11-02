@@ -1871,7 +1871,7 @@ MonoBehaviour:
   rayOriginLocalOffset: {x: 0, y: 1, z: 0}
   groundLayers:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 4294967295
 --- !u!114 &1656069277
 MonoBehaviour:
   m_ObjectHideFlags: 0
