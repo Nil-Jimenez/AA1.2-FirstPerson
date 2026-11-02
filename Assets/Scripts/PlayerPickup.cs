@@ -4,18 +4,18 @@ using UnityEngine;
 public class PlayerPickup : MonoBehaviour
 {
     [SerializeField] private float maxGrabDistance = 2f;
-    [SerializeField] private LayerMask raycastLayers = ~0;
+    [SerializeField] private LayerMask raycastLayers = 0;
     [SerializeField] private LayerMask pickupLayers;
     [SerializeField] private float minHoldDistance = 1f;
     [SerializeField] private float maxHoldDistance = 4f;
     [SerializeField] private float scrollStep = 0.25f;
     [SerializeField] private float followSpeed = 15f;
     [SerializeField] private float maxHoldSpeed = 25f;
-    [SerializeField] private float maxDistanceFromHoldPoint = 1.5f;
+    [SerializeField] private float maxDistancePoint = 1.5f;
 
     private InputSystem_Actions inputs;
-    private Rigidbody heldBody;
-    private bool heldBodyUsedGravity;
+    private Rigidbody body;
+    private bool bodyGravity;
     private float currentHoldDistance;
 
     private void Awake()
@@ -49,18 +49,18 @@ public class PlayerPickup : MonoBehaviour
         Scroll();
     }
 
- 
+    
     private void FixedUpdate()
     {
-        if (heldBody == null)
+        if (body == null)
         {
             return;
         }
 
         Vector3 holdPoint = transform.position + transform.forward * currentHoldDistance;
-        Vector3 offsetToHoldPoint = holdPoint - heldBody.position;
+        Vector3 offsetToHoldPoint = holdPoint - body.position;
 
-        if (offsetToHoldPoint.sqrMagnitude > maxDistanceFromHoldPoint * maxDistanceFromHoldPoint)
+        if (offsetToHoldPoint.sqrMagnitude > maxDistancePoint * maxDistancePoint)
         {
             ReleaseHeldBody();
             return;
@@ -68,12 +68,12 @@ public class PlayerPickup : MonoBehaviour
 
         Vector3 velocityToHoldPoint = offsetToHoldPoint * followSpeed;
 
-        heldBody.linearVelocity = Vector3.ClampMagnitude(velocityToHoldPoint, maxHoldSpeed);
+        body.linearVelocity = Vector3.ClampMagnitude(velocityToHoldPoint, maxHoldSpeed);
     }
 
     private void TryGrab()
     {
-        if (heldBody != null)
+        if (body != null)
         {
             return;
         }
@@ -87,32 +87,27 @@ public class PlayerPickup : MonoBehaviour
             return;
         }
 
-        if (hit.rigidbody == null || !IsInLayerMask(hit.rigidbody.gameObject.layer, pickupLayers))
-        {
-            return;
-        }
+        body = hit.rigidbody;
+        bodyGravity = body.useGravity;
+        body.useGravity = false;
 
-        heldBody = hit.rigidbody;
-        heldBodyUsedGravity = heldBody.useGravity;
-        heldBody.useGravity = false;
-
-        float distanceToBody = Vector3.Distance(transform.position, heldBody.position);
+        float distanceToBody = Vector3.Distance(transform.position, body.position);
         currentHoldDistance = Mathf.Clamp(distanceToBody, minHoldDistance, maxHoldDistance);
     }
 
     private void ReleaseHeldBody()
     {
-        if (heldBody != null)
+        if (body != null)
         {
-            heldBody.useGravity = heldBodyUsedGravity;
+            body.useGravity = bodyGravity;
         }
 
-        heldBody = null;
+        body = null;
     }
 
     private void Scroll()
     {
-        if (heldBody == null)
+        if (body == null)
         {
             return;
         }
@@ -131,8 +126,4 @@ public class PlayerPickup : MonoBehaviour
         currentHoldDistance = Mathf.Clamp(currentHoldDistance, minHoldDistance, maxHoldDistance);
     }
 
-    private static bool IsInLayerMask(int layer, LayerMask mask)
-    {
-        return (mask.value & (1 << layer)) != 0;
-    }
 }

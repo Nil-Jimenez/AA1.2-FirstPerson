@@ -1,40 +1,30 @@
 using UnityEngine;
 
-
 public class PlayerMovement : MonoBehaviour
 {
     [SerializeField] private float speed = 5f;
-
-    [SerializeField] private float forwardSpeedMultiplier = 1f;
-    [SerializeField] private float sideSpeedMultiplier = 0.75f;
-    [SerializeField] private float backwardSpeedMultiplier = 0.5f;
-
-    [SerializeField] private float airSpeedMultiplier = 0.5f;
-    [SerializeField] private float airAcceleration = 10f;
-    [SerializeField] private float sprintSpeedMultiplier = 2f;
-
     [SerializeField] private float jumpForce = 5f;
+
+    [SerializeField] private float sideMultiplier = 0.75f;
+    [SerializeField] private float backwardMultiplier = 0.5f;
+
+    [SerializeField] private float airMultiplier = 0.5f;
+    [SerializeField] private float sprintMultiplier = 2f;
+
+    [SerializeField] private LayerMask groundLayers;
 
     private InputSystem_Actions inputs;
     private Rigidbody playerRigidbody;
 
-    private Vector3 localMoveDirection;
-    private bool sprintRequested;
+    private Vector2 moveInput;
     private bool jumpRequested;
+    private bool sprintHeld;
 
-    private float airSpeedLimitSqr;
-
-
-    [SerializeField] private Vector3 rayOriginLocalOffset = new Vector3(0f, 1f, 0f);
-    [SerializeField] private LayerMask groundLayers;
-
- 
     public bool IsGrounded { get; private set; }
 
     private void Awake()
     {
         inputs = new InputSystem_Actions();
-
         playerRigidbody = GetComponent<Rigidbody>();
     }
 
@@ -48,16 +38,10 @@ public class PlayerMovement : MonoBehaviour
         inputs.Disable();
     }
 
-   
     private void Update()
     {
-        Vector2 dir = inputs.Player.Move.ReadValue<Vector2>();
-
-        localMoveDirection = Vector3.zero;
-        localMoveDirection.x = dir.x * sideSpeedMultiplier;
-        localMoveDirection.z = dir.y * (dir.y > 0f ? forwardSpeedMultiplier : backwardSpeedMultiplier);
-
-        sprintRequested = inputs.Player.Sprint.IsPressed() && dir.y > 0f;
+        moveInput = inputs.Player.Move.ReadValue<Vector2>();
+        sprintHeld = inputs.Player.Sprint.IsPressed();
 
         if (inputs.Player.Jump.WasPressedThisFrame())
         {
@@ -67,76 +51,64 @@ public class PlayerMovement : MonoBehaviour
 
     private void FixedUpdate()
     {
-       
-
-        bool isGrounded = IsGrounded;
-
-        MoveHorizontally(isGrounded);
-        JumpIfRequested(isGrounded);
+        CheckGrounded();
+        Move();
+        JumpIfRequested();
 
         jumpRequested = false;
-
-        Vector3 rayOrigin = transform.TransformPoint(rayOriginLocalOffset);
-
-        IsGrounded = Physics.Raycast(rayOrigin, Vector3.down, 1, groundLayers, QueryTriggerInteraction.Ignore);
-
-        Debug.DrawRay(rayOrigin, Vector3.down * 1, IsGrounded ? Color.green : Color.red);
     }
 
-
-    private void MoveHorizontally(bool isGrounded)
+    private void Move()
     {
-        Vector3 worldDirection = transform.TransformDirection(localMoveDirection);
-        Vector3 newVelocity = playerRigidbody.linearVelocity;
+       
+        float forwardSpeed;
 
-        if (isGrounded)
+        if (moveInput.y >= 0)
         {
-            float currentSpeed = speed * (sprintRequested ? sprintSpeedMultiplier : 1f);
-            newVelocity.x = worldDirection.x * currentSpeed;
-            newVelocity.z = worldDirection.z * currentSpeed;
-
-            SaveAirSpeedLimit(newVelocity);
+            forwardSpeed = moveInput.y * speed;
         }
         else
         {
-            newVelocity += worldDirection * airAcceleration * Time.fixedDeltaTime;
-            newVelocity = LimitHorizontalSpeed(newVelocity);
+            forwardSpeed = moveInput.y * speed * backwardMultiplier;
         }
 
-        playerRigidbody.linearVelocity = newVelocity;
-    }
+        float sideSpeed = moveInput.x * speed * sideMultiplier;
 
-   
-    private void SaveAirSpeedLimit(Vector3 groundVelocity)
-    {
-        float groundSpeedSqr = groundVelocity.x * groundVelocity.x + groundVelocity.z * groundVelocity.z;
-        float baseAirSpeed = speed * airSpeedMultiplier;
-    
-        airSpeedLimitSqr = Mathf.Max(baseAirSpeed * baseAirSpeed, groundSpeedSqr);
-    }
-
-    private Vector3 LimitHorizontalSpeed(Vector3 velocity)
-    {
-        Vector3 horizontalVelocity = new Vector3(velocity.x, 0f, velocity.z);
-
-        if (horizontalVelocity.sqrMagnitude <= airSpeedLimitSqr)
+      
+        if (IsGrounded && sprintHeld && moveInput.y > 0)
         {
-            return velocity;
+            forwardSpeed *= sprintMultiplier;
+            sideSpeed *= sprintMultiplier;
         }
 
-        horizontalVelocity = Vector3.ClampMagnitude(horizontalVelocity, Mathf.Sqrt(airSpeedLimitSqr));
-        velocity.x = horizontalVelocity.x;
-        velocity.z = horizontalVelocity.z;
-        return velocity;
+        Vector3 velocity = transform.forward * forwardSpeed + transform.right * sideSpeed;
+
+       
+        if (!IsGrounded)
+        {
+            velocity *= airMultiplier;
+        }
+
+        velocity.y = playerRigidbody.linearVelocity.y;
+        playerRigidbody.linearVelocity = velocity;
     }
 
-    private void JumpIfRequested(bool isGrounded)
+    private void JumpIfRequested()
     {
-        if (!jumpRequested || !isGrounded)
+        if (!jumpRequested || !IsGrounded)
         {
             return;
         }
 
         playerRigidbody.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+    }
+
+    private void CheckGrounded()
+    {
+        Vector3 rayOrigin = transform.position + Vector3.up;
+
+        IsGrounded = Physics.Raycast(rayOrigin, Vector3.down, 1, groundLayers, QueryTriggerInteraction.Ignore);
+
+        Debug.DrawRay(rayOrigin, Vector3.down * 1, IsGrounded ? Color.green : Color.red);
     }
 }

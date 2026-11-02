@@ -306,7 +306,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fbf83c294bf5bd74cb86ea36a8d0c7ba, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VerticalMovement
-  Sensivility: 0.1
+  Sensibilitat: 0.1
   maxLookUp: 85
   maxLookDown: 70
 --- !u!1 &330585543
@@ -948,16 +948,16 @@ RectTransform:
   m_GameObject: {fileID: 595738295}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 5.384919, y: 5.384919, z: 5.384919}
+  m_LocalScale: {x: 7.1931753, y: 7.1931753, z: 7.1931753}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 344114032}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 881, y: 462}
+  m_AnchorMin: {x: 1, y: 1}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: -31, y: -28}
   m_SizeDelta: {x: 20, y: 20}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_Pivot: {x: 1, y: 1}
 --- !u!114 &595738297
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1462,9 +1462,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1048346400}
+  - component: {fileID: 1048346403}
   - component: {fileID: 1048346402}
   - component: {fileID: 1048346401}
-  - component: {fileID: 1048346403}
   m_Layer: 0
   m_Name: Camara
   m_TagString: Untagged
@@ -1606,7 +1606,7 @@ MonoBehaviour:
   scrollStep: 0.25
   followSpeed: 30
   maxHoldSpeed: 25
-  maxDistanceFromHoldPoint: 5
+  maxDistancePoint: 1.5
 --- !u!1 &1618014984
 GameObject:
   m_ObjectHideFlags: 0
@@ -1756,14 +1756,13 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1656069272}
+  - component: {fileID: 1656069275}
+  - component: {fileID: 1656069278}
+  - component: {fileID: 1656069279}
   - component: {fileID: 1656069271}
   - component: {fileID: 1656069273}
-  - component: {fileID: 1656069277}
-  - component: {fileID: 1656069275}
-  - component: {fileID: 1656069274}
-  - component: {fileID: 1656069278}
   m_Layer: 0
-  m_Name: Personaje
+  m_Name: Player
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1836,18 +1835,6 @@ Rigidbody:
   m_Interpolate: 1
   m_Constraints: 112
   m_CollisionDetection: 0
---- !u!114 &1656069274
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1656069269}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4bd66bd5a1d97034396b70dc6a1460f0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CursorLocker
 --- !u!114 &1656069275
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1861,30 +1848,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
   speed: 5
-  forwardSpeedMultiplier: 1
-  sideSpeedMultiplier: 0.75
-  backwardSpeedMultiplier: 0.5
-  airSpeedMultiplier: 0.5
-  airAcceleration: 10
-  sprintSpeedMultiplier: 2
   jumpForce: 5
-  rayOriginLocalOffset: {x: 0, y: 1, z: 0}
+  sideMultiplier: 0.75
+  backwardMultiplier: 0.5
+  airMultiplier: 0.5
+  sprintMultiplier: 2
   groundLayers:
     serializedVersion: 2
     m_Bits: 4294967295
---- !u!114 &1656069277
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1656069269}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ee3626cba2f2f994388fb12977c378d5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::HorizontalMovement
-  Sensibilitat: 0.1
 --- !u!114 &1656069278
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1903,6 +1874,19 @@ MonoBehaviour:
   RechargeDuration: 0.5
   Delay: 0.5
   fuelImage: {fileID: 595738297}
+--- !u!114 &1656069279
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1656069269}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee3626cba2f2f994388fb12977c378d5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HorizontalMovement
+  Sensibilitat: 0.1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

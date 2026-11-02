@@ -7,7 +7,6 @@ public class Jetpack : MonoBehaviour
     [SerializeField] private float maxSpeed = 8f;
     [SerializeField] private float fuelDuration = 1f;
     [SerializeField] private float RechargeDuration = 0.5f;
-
     [SerializeField] private float Delay = 0.5f;
 
     public float FuelNormalized { get; private set; } = 1f;

@@ -3,13 +3,13 @@ using UnityEngine;
 
 public class VerticalMovement: MonoBehaviour
 {
-    [SerializeField] private float Sensivility = 0.1f;
+    [SerializeField] private float Sensibilitat = 0.1f;
     [SerializeField] private float maxLookUp = 85f;
     [SerializeField] private float maxLookDown = 70f;
 
     private InputSystem_Actions inputs;
 
-    private float currentPitchAngle;
+    private float cursorY;
 
     private void Awake()
     {
@@ -28,11 +28,11 @@ public class VerticalMovement: MonoBehaviour
 
     private void Update()
     {
-        Vector2 lookDelta = inputs.Player.Look.ReadValue<Vector2>();
+        Vector2 CursorPosition = inputs.Player.Look.ReadValue<Vector2>();
 
-        currentPitchAngle -= lookDelta.y * Sensivility;
-        currentPitchAngle = Mathf.Clamp(currentPitchAngle, -maxLookUp, maxLookDown);
+        cursorY -= CursorPosition.y * Sensibilitat;
+        cursorY = Mathf.Clamp(cursorY, -maxLookUp, maxLookDown);
 
-        transform.localRotation = Quaternion.Euler(currentPitchAngle, 0f, 0f);
+        transform.localRotation = Quaternion.Euler(cursorY, 0f, 0f);
     }
 }
